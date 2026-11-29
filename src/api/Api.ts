@@ -126,9 +126,8 @@ export class ApiImpl implements Api {
 
     async reverseGeocode(query: POIQuery, bbox: Bbox): Promise<ReverseGeocodingHit[]> {
         if (!this.supportsGeocoding()) return []
-        // why is main overpass api so much faster?
-        // const url = 'https://overpass.kumi.systems/api/interpreter'
-        const url = 'https://overpass-api.de/api/interpreter'
+        // const url = 'https://overpass-api.de/api/interpreter'
+        const url = 'https://api.fairwaymapper.com/k/fm_comm_f0f48825d6ee1e4e409cb4c9c54fb08cd43e211f6105f8cd3003ee1ae6a52aea/api/interpreter'
 
         // bbox of overpass is minLat, minLon, maxLat, maxLon
         let minLat = bbox[1],
