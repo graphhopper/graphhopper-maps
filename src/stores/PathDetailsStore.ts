@@ -6,6 +6,7 @@ import {
     PathDetailsElevationSelected,
     PathDetailsHover,
     PathDetailsRangeSelected,
+    RouteRequestFailed,
     RouteRequestSuccess,
     SetActiveDetail,
 } from '@/actions/Actions'
@@ -58,7 +59,11 @@ export default class PathDetailsStore extends Store<PathDetailsStoreState> {
                 ...state,
                 pathDetailsHighlightedSegments: action.segments,
             }
-        } else if (action instanceof ClearRoute || action instanceof ClearPoints) {
+        } else if (
+            action instanceof ClearRoute ||
+            action instanceof ClearPoints ||
+            action instanceof RouteRequestFailed
+        ) {
             return PathDetailsStore.getInitialState()
         } else if (action instanceof RouteRequestSuccess) {
             // Clear stale overlay when a new route arrives; ElevationInfoBar will

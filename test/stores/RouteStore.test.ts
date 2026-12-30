@@ -1,3 +1,4 @@
+import PathDetailsStore from '@/stores/PathDetailsStore'
 import RouteStore from '@/stores/RouteStore'
 import { QueryPoint, QueryPointType } from '@/stores/QueryStore'
 import Api from '@/api/Api'
@@ -11,7 +12,16 @@ import {
     RoutingResult,
 } from '@/api/graphhopper'
 import Dispatcher, { Action } from '@/stores/Dispatcher'
-import { ClearPoints, ClearRoute, RemovePoint, SetPoint, SetSelectedPath } from '@/actions/Actions'
+import {
+    ClearPoints,
+    ClearRoute,
+    RemovePoint,
+    PathDetailsElevationSelected,
+    RouteRequestFailed,
+    RouteRequestSuccess,
+    SetPoint,
+    SetSelectedPath,
+} from '@/actions/Actions'
 import { POIQuery } from '@/pois/AddressParseResult'
 
 describe('RouteStore', () => {
@@ -41,6 +51,44 @@ describe('RouteStore', () => {
 
             expect(store.state).toEqual(initialState)
         }
+    })
+
+    it('removes the previous route and alternatives when the next profile fails', () => {
+        const store = createStore()
+        const details = new PathDetailsStore()
+        Dispatcher.register(details)
+        const initial = store.state
+        const request: RoutingArgs = {
+            points: [
+                [8, 49],
+                [9, 50],
+            ],
+            pointHints: [],
+            profile: 'car',
+            maxAlternativeRoutes: 2,
+            customModel: null,
+        }
+        const paths = [1000, 1200].map(distance => ({ ...initial.selectedPath, distance }))
+        const result = { ...initial.routingResult, paths }
+        Dispatcher.dispatch(new RouteRequestSuccess(request, true, result))
+        Dispatcher.dispatch(new SetSelectedPath(paths[1]))
+        expect(store.state.selectedPath.distance).toBe(1200)
+        Dispatcher.dispatch(
+            new PathDetailsElevationSelected([
+                [
+                    { lat: 49, lng: 8 },
+                    { lat: 50, lng: 9 },
+                ],
+            ]),
+        )
+        expect(details.state.pathDetailsHighlightedSegments).toHaveLength(1)
+
+        Dispatcher.dispatch(new RouteRequestFailed({ ...request, profile: 'bike' }, false, 'No connection'))
+        expect(store.state).toEqual(initial)
+        expect(details.state.pathDetailsHighlightedSegments).toEqual([])
+
+        Dispatcher.dispatch(new RouteRequestSuccess(request, false, result))
+        expect(store.state.selectedPath).toEqual(paths[0])
     })
 
     it('Should set selected path', () => {
