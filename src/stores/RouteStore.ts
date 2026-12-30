@@ -5,6 +5,7 @@ import {
     ClearPoints,
     ClearRoute,
     RemovePoint,
+    RouteRequestFailed,
     RouteRequestSuccess,
     SetPoint,
     SetSelectedPath,
@@ -78,6 +79,7 @@ export default class RouteStore extends Store<RouteStoreState> {
         } else if (
             action instanceof SetPoint ||
             action instanceof AddPoint ||
+            action instanceof RouteRequestFailed ||
             action instanceof ClearRoute ||
             action instanceof ClearPoints ||
             action instanceof RemovePoint
